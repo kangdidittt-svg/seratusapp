@@ -1,14 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeftIcon,
   CogIcon,
   BellIcon,
   UserIcon,
-  GlobeAltIcon,
-  PhotoIcon,
   CheckCircleIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline';
@@ -62,16 +60,12 @@ export default function AdminSettingsPage() {
   const [activeTab, setActiveTab] = useState<'general' | 'notifications' | 'profile'>('general');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  useEffect(() => {
-    fetchSettings();
-    fetchNotifications();
-    
-    // Set up polling for notifications every 30 seconds
-    const interval = setInterval(fetchNotifications, 30000);
-    return () => clearInterval(interval);
-  }, []);
+  const showMessage = (type: 'success' | 'error', text: string) => {
+    setMessage({ type, text });
+    setTimeout(() => setMessage(null), 5000);
+  };
 
-  const fetchSettings = async () => {
+  const fetchSettings = useCallback(async () => {
     try {
       const response = await fetch('/api/settings');
       if (response.ok) {
@@ -84,9 +78,9 @@ export default function AdminSettingsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     try {
       const response = await fetch('/api/orders?type=notifications');
       if (response.ok) {
@@ -99,7 +93,16 @@ export default function AdminSettingsPage() {
     } catch (error) {
       console.error('Error fetching notifications:', error);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchSettings();
+    fetchNotifications();
+    
+    // Set up polling for notifications every 30 seconds
+    const interval = setInterval(fetchNotifications, 30000);
+    return () => clearInterval(interval);
+  }, [fetchSettings, fetchNotifications]);
 
   const saveSettings = async () => {
     if (!settings) return;
@@ -127,22 +130,17 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const showMessage = (type: 'success' | 'error', text: string) => {
-    setMessage({ type, text });
-    setTimeout(() => setMessage(null), 5000);
-  };
-
-  const updateSettings = (field: string, value: any) => {
+  const updateSettings = (field: keyof Settings, value: unknown) => {
     if (!settings) return;
     setSettings({ ...settings, [field]: value });
   };
 
-  const updateNestedSettings = (parent: string, field: string, value: any) => {
+  const updateNestedSettings = (parent: keyof Settings, field: string, value: unknown) => {
     if (!settings) return;
     setSettings({
       ...settings,
       [parent]: {
-        ...(settings as any)[parent],
+        ...(settings[parent] as Record<string, unknown>),
         [field]: value
       }
     });
@@ -251,7 +249,7 @@ export default function AdminSettingsPage() {
             ].map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id as 'general' | 'notifications' | 'profile')}
                 className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium transition-all duration-200 ${
                   activeTab === tab.id
                     ? 'bg-purple-600 text-white shadow-lg'

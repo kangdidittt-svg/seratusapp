@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { EyeIcon } from '@heroicons/react/24/outline';
@@ -25,11 +25,7 @@ export default function PortfolioGrid({ limit, category }: PortfolioGridProps) {
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState<Portfolio | null>(null);
 
-  useEffect(() => {
-    fetchPortfolios();
-  }, [limit, category]);
-
-  const fetchPortfolios = async () => {
+  const fetchPortfolios = useCallback(async () => {
     try {
       const params = new URLSearchParams();
       if (limit) params.append('limit', limit.toString());
@@ -45,7 +41,11 @@ export default function PortfolioGrid({ limit, category }: PortfolioGridProps) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [limit, category]);
+
+  useEffect(() => {
+    fetchPortfolios();
+  }, [fetchPortfolios]);
 
   if (loading) {
     return (

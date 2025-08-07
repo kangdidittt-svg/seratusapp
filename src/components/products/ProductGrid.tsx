@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -45,11 +45,7 @@ export default function ProductGrid({
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
 
-  useEffect(() => {
-    fetchProducts();
-  }, [category, sortBy, sortOrder, limit]);
-
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
     try {
       const params = new URLSearchParams();
       if (category) params.append('category', category);
@@ -67,7 +63,11 @@ export default function ProductGrid({
     } finally {
       setLoading(false);
     }
-  };
+  }, [category, sortBy, sortOrder, limit]);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('id-ID', {

@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     const featured = searchParams.get('featured');
     
     // Build query filter
-    const filter: any = {};
+    const filter: Record<string, unknown> = {};
     
     if (category) {
       filter.category = category;

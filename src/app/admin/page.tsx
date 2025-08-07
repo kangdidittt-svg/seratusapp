@@ -11,14 +11,28 @@ import {
   CurrencyDollarIcon,
   ChartBarIcon,
   ClockIcon,
-  EyeIcon,
   UserIcon,
   BellIcon,
   ArrowUpIcon,
-  ArrowDownIcon,
+  EyeIcon,
   CogIcon,
   ArrowRightOnRectangleIcon
 } from '@heroicons/react/24/outline';
+
+interface User {
+  _id: string;
+  username: string;
+  email: string;
+  role: string;
+}
+
+interface Order {
+  _id: string;
+  customerEmail: string;
+  productName: string;
+  status: string;
+  createdAt: string;
+}
 
 interface DashboardStats {
   totalProducts: number;
@@ -37,7 +51,7 @@ interface DashboardStats {
 export default function AdminDashboard() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -85,10 +99,10 @@ export default function AdminDashboard() {
       ]);
       
       // Count pending orders
-      const pendingOrders = ordersData.orders?.filter((order: any) => order.status === 'pending').length || 0;
+      const pendingOrders = ordersData.orders?.filter((order: Order) => order.status === 'pending').length || 0;
       
       // Generate recent activities from orders
-      const recentActivities = ordersData.orders?.slice(0, 5).map((order: any, index: number) => ({
+      const recentActivities = ordersData.orders?.slice(0, 5).map((order: Order) => ({
         id: order._id,
         type: 'order',
         message: `Pesanan baru dari ${order.customerEmail} - ${order.productName}`,

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeftIcon, ShoppingBagIcon, PlusIcon, PencilIcon, TrashIcon, EyeIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon, ShoppingBagIcon, PlusIcon, TrashIcon, EyeIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -18,7 +18,7 @@ interface Product {
   images: string[];
   downloadUrl: string;
   fileSize: string;
-  fileFormat: string[];
+  fileFormat: string;
   requirements: string;
   features: string[];
   createdAt: string;
@@ -34,11 +34,12 @@ export default function AdminProductsPage() {
 
   const categories = [
     { value: 'all', label: 'Semua Kategori' },
-    { value: 'custom-brush', label: 'Custom Brush' },
-    { value: 'photoshop-action', label: 'Photoshop Action' },
-    { value: 'texture-pack', label: 'Texture Pack' },
-    { value: 'preset', label: 'Preset' },
+    { value: 'illustration', label: 'Ilustrasi' },
+    { value: 'character-design', label: 'Character Design' },
+    { value: 'concept-art', label: 'Concept Art' },
+    { value: 'digital-painting', label: 'Digital Painting' },
     { value: 'template', label: 'Template' },
+    { value: 'brush', label: 'Brush' },
     { value: 'other', label: 'Lainnya' }
   ];
 
@@ -91,20 +92,20 @@ export default function AdminProductsPage() {
     return matchesSearch && matchesCategory;
   });
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0
-    }).format(value);
-  };
-
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('id-ID', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
     });
+  };
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      minimumFractionDigits: 0
+    }).format(price);
   };
 
   const calculateDiscount = (price: number, originalPrice?: number) => {
@@ -280,11 +281,11 @@ export default function AdminProductsPage() {
                     <div className="mb-3">
                       <div className="flex items-center gap-2">
                         <span className="text-lg font-bold text-green-400">
-                          {formatCurrency(product.price)}
+                          {formatPrice(product.price)}
                         </span>
                         {product.originalPrice && product.originalPrice > product.price && (
                           <span className="text-sm text-gray-500 line-through">
-                            {formatCurrency(product.originalPrice)}
+                            {formatPrice(product.originalPrice)}
                           </span>
                         )}
                       </div>
@@ -300,7 +301,7 @@ export default function AdminProductsPage() {
                     {/* File Info */}
                     <div className="mb-3 text-xs text-gray-400">
                       <p>Size: {product.fileSize}</p>
-                      <p>Format: {product.fileFormat.join(', ')}</p>
+                      <p>Format: {product.fileFormat}</p>
                     </div>
                     
                     {/* Tags */}
@@ -337,8 +338,16 @@ export default function AdminProductsPage() {
                         className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-3 rounded transition-colors duration-200 flex items-center justify-center gap-1"
                       >
                         <EyeIcon className="h-4 w-4" />
-                        Lihat
+                        Detail
                       </button>
+                      <Link
+                        href={`/products/${product._id}`}
+                        target="_blank"
+                        className="bg-green-600 hover:bg-green-700 text-white text-sm font-medium py-2 px-3 rounded transition-colors duration-200 flex items-center justify-center"
+                        title="Preview Produk"
+                      >
+                        <GlobeAltIcon className="h-4 w-4" />
+                      </Link>
                       <button
                         onClick={() => handleDelete(product._id)}
                         className="bg-red-600 hover:bg-red-700 text-white text-sm font-medium py-2 px-3 rounded transition-colors duration-200"
@@ -391,11 +400,11 @@ export default function AdminProductsPage() {
                     </h2>
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-2xl font-bold text-green-400">
-                        {formatCurrency(selectedProduct.price)}
+                        {formatPrice(selectedProduct.price)}
                       </span>
                       {selectedProduct.originalPrice && selectedProduct.originalPrice > selectedProduct.price && (
                         <span className="text-lg text-gray-500 line-through">
-                          {formatCurrency(selectedProduct.originalPrice)}
+                          {formatPrice(selectedProduct.originalPrice)}
                         </span>
                       )}
                     </div>
@@ -429,7 +438,7 @@ export default function AdminProductsPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-medium text-gray-400 mb-2">Format:</h3>
-                    <p className="text-white">{selectedProduct.fileFormat.join(', ')}</p>
+                    <p className="text-white">{selectedProduct.fileFormat}</p>
                   </div>
                 </div>
                 
@@ -469,6 +478,18 @@ export default function AdminProductsPage() {
                     </div>
                   </div>
                 )}
+                
+                {/* Preview Button */}
+                <div className="mb-4">
+                  <Link
+                    href={`/products/${selectedProduct._id}`}
+                    target="_blank"
+                    className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 inline-flex items-center gap-2"
+                  >
+                    <GlobeAltIcon className="h-5 w-5" />
+                    Preview Produk
+                  </Link>
+                </div>
                 
                 <p className="text-gray-500 text-sm">
                   Dibuat pada: {formatDate(selectedProduct.createdAt)}

@@ -7,6 +7,14 @@ export interface IOrderItem {
   quantity: number;
 }
 
+export interface IPaymentDetails {
+  transactionId?: string;
+  bankName?: string;
+  accountNumber?: string;
+  paymentProof?: string;
+  [key: string]: unknown;
+}
+
 export interface IOrder extends Document {
   orderNumber: string;
   customerEmail: string;
@@ -16,7 +24,7 @@ export interface IOrder extends Document {
   paymentMethod: string;
   paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded';
   orderStatus: 'pending' | 'processing' | 'completed' | 'cancelled';
-  paymentDetails?: any;
+  paymentDetails?: IPaymentDetails;
   downloadLinks: string[];
   notes?: string;
   createdAt: Date;

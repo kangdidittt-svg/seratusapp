@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ArrowLeftIcon, PhotoIcon, PlusIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface FormData {
   title: string;
@@ -220,9 +221,11 @@ export default function AddPortfolioPage() {
               )}
               {formData.image && (
                 <div className="mt-3">
-                  <img
+                  <Image
                     src={formData.image}
                     alt="Preview"
+                    width={128}
+                    height={128}
                     className="w-32 h-32 object-cover rounded-lg border border-gray-600"
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';

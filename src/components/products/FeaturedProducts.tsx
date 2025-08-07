@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -32,11 +32,7 @@ export default function FeaturedProducts({ limit = 4 }: FeaturedProductsProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchProducts();
-  }, [limit]);
-
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
     try {
       const response = await fetch(`/api/products?featured=true&limit=${limit}`);
       if (response.ok) {
@@ -48,7 +44,11 @@ export default function FeaturedProducts({ limit = 4 }: FeaturedProductsProps) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [limit]);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('id-ID', {

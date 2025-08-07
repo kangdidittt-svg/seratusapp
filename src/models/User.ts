@@ -76,7 +76,7 @@ UserSchema.methods.comparePassword = async function(candidatePassword: string): 
 };
 
 // Index untuk performa
-UserSchema.index({ username: 1 });
+// Index untuk username sudah didefinisikan dengan unique: true di field definition
 UserSchema.index({ role: 1 });
 UserSchema.index({ isActive: 1 });
 

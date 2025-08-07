@@ -9,6 +9,12 @@ export interface AuthUser {
   role: 'admin' | 'user';
 }
 
+interface JWTPayload {
+  userId: string;
+  username: string;
+  role: 'admin' | 'user';
+}
+
 export async function verifyToken(request: NextRequest): Promise<AuthUser | null> {
   try {
     const token = request.cookies.get('auth-token')?.value;
@@ -17,7 +23,7 @@ export async function verifyToken(request: NextRequest): Promise<AuthUser | null
       return null;
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret') as any;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret') as JWTPayload;
     
     // Verifikasi user masih ada di database
     await dbConnect();

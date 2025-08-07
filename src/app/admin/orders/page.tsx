@@ -6,14 +6,10 @@ import { motion } from 'framer-motion';
 import {
   MagnifyingGlassIcon,
   FunnelIcon,
-  EyeIcon,
   CheckCircleIcon,
   XCircleIcon,
   ClockIcon,
   CurrencyDollarIcon,
-  EnvelopeIcon,
-  CalendarIcon,
-  DocumentTextIcon,
   ShoppingBagIcon,
   ChartBarIcon,
   ArrowLeftIcon
@@ -109,8 +105,7 @@ export default function AdminOrdersPage() {
       });
       
       if (response.ok) {
-        const data = await response.json();
-        console.log('Order updated:', data);
+        // Order berhasil diupdate
         
         // Refresh data
         await fetchData();
@@ -119,10 +114,9 @@ export default function AdminOrdersPage() {
       } else {
         const errorData = await response.json();
         console.error('Error updating order:', errorData);
-        alert('Gagal memperbarui pesanan. Silakan coba lagi.');
+        alert(`Gagal memperbarui pesanan: ${errorData.error || 'Silakan coba lagi.'}`);
       }
-    } catch (error) {
-      console.error('Error:', error);
+    } catch {
       alert('Terjadi kesalahan. Silakan coba lagi.');
     } finally {
       setProcessingOrderId(null);
@@ -131,10 +125,10 @@ export default function AdminOrdersPage() {
 
   const filteredOrders = orders.filter(order => {
     const matchesSearch = 
-      (order._id || order.id || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (order.customerName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (order.customerEmail || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (order.productName || '').toLowerCase().includes(searchTerm.toLowerCase());
+      order._id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      order.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      order.customerEmail?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      order.productName?.toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
     
@@ -151,13 +145,18 @@ export default function AdminOrdersPage() {
 
   const formatDate = (dateString: string | undefined) => {
     if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleDateString('id-ID', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    try {
+      return new Date(dateString).toLocaleDateString('id-ID', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch (error) {
+      console.error('Error formatting date:', error);
+      return 'Invalid Date';
+    }
   };
 
   const getStatusColor = (status: string) => {
@@ -396,7 +395,7 @@ export default function AdminOrdersPage() {
               ) : (
                 filteredOrders.map((order, index) => (
                   <motion.div
-                    key={order._id || order.id || index}
+                    key={order._id || index}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -405,7 +404,7 @@ export default function AdminOrdersPage() {
                     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <h3 className="font-semibold text-white text-lg">{order._id || order.id || 'N/A'}</h3>
+                          <h3 className="font-semibold text-white text-lg">{order._id || 'N/A'}</h3>
                           <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}>
                             {getStatusText(order.status)}
                           </span>
@@ -439,17 +438,17 @@ export default function AdminOrdersPage() {
                       {order.status === 'pending' && (
                         <div className="flex gap-3">
                           <button
-                            onClick={() => handleOrderAction(order._id || order.id, 'confirm')}
-                            disabled={processingOrderId === (order._id || order.id)}
+                            onClick={() => handleOrderAction(order._id, 'confirm')}  
+                            disabled={processingOrderId === order._id}
                             className="bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center gap-2"
                           >
                             <CheckCircleIcon className="h-4 w-4" />
-                            {processingOrderId === (order._id || order.id) ? 'Memproses...' : 'Konfirmasi'}
+                            {processingOrderId === order._id ? 'Memproses...' : 'Konfirmasi'}
                           </button>
                           
                           <button
-                            onClick={() => handleOrderAction(order._id || order.id, 'reject')}
-                            disabled={processingOrderId === (order._id || order.id)}
+                            onClick={() => handleOrderAction(order._id, 'reject')}
+                            disabled={processingOrderId === order._id}
                             className="bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center gap-2"
                           >
                             <XCircleIcon className="h-4 w-4" />

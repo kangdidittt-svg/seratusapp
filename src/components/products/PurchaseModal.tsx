@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { XMarkIcon, CreditCardIcon, BanknotesIcon, DevicePhoneMobileIcon } from '@heroicons/react/24/outline';
 
@@ -93,8 +94,7 @@ export default function PurchaseModal({ isOpen, onClose, product, onSuccess }: P
       });
       
       if (response.ok) {
-        const data = await response.json();
-        console.log('Order created:', data);
+        // Order berhasil dibuat
         
         // Reset form
         setFormData({
@@ -107,12 +107,9 @@ export default function PurchaseModal({ isOpen, onClose, product, onSuccess }: P
         onSuccess();
         onClose();
       } else {
-        const errorData = await response.json();
-        console.error('Error creating order:', errorData);
         alert('Gagal membuat pesanan. Silakan coba lagi.');
       }
-    } catch (error) {
-      console.error('Error:', error);
+    } catch {
       alert('Terjadi kesalahan. Silakan coba lagi.');
     } finally {
       setLoading(false);
@@ -163,9 +160,11 @@ export default function PurchaseModal({ isOpen, onClose, product, onSuccess }: P
             {/* Product Info */}
             <div className="p-6 border-b border-gray-700">
               <div className="flex items-center gap-4">
-                <img
+                <Image
                   src={product.images[0]}
                   alt={product.name}
+                  width={64}
+                  height={64}
                   className="w-16 h-16 object-cover rounded-lg"
                 />
                 <div className="flex-1">

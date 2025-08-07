@@ -45,7 +45,7 @@ export default function ContactPage() {
       await new Promise(resolve => setTimeout(resolve, 1000));
       setSuccess(true);
       setFormData({ name: '', email: '', subject: '', message: '' });
-    } catch (err) {
+    } catch {
       setError('Terjadi kesalahan saat mengirim pesan. Silakan coba lagi.');
     } finally {
       setLoading(false);

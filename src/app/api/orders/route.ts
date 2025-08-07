@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
     }
     
     // Build query filter
-    let query: any = {};
+    const query: Record<string, unknown> = {};
     if (status) {
       query.orderStatus = status === 'confirmed' ? 'completed' : status;
     }

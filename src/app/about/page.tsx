@@ -6,8 +6,6 @@ import { motion } from 'framer-motion';
 import { 
   PaintBrushIcon, 
   SparklesIcon, 
-  AcademicCapIcon,
-  BriefcaseIcon,
   HeartIcon,
   StarIcon
 } from '@heroicons/react/24/outline';
